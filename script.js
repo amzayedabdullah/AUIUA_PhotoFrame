@@ -9,7 +9,7 @@ const SIZE = canvas.width;
 const CENTER = SIZE / 2;
 // The current circular frame artwork has an inner opening radius of about 42%.
 const CIRCLE_CROP_RADIUS = 0.42;
-const CIRCLE_FRAME_IDS = new Set([4]);
+const CIRCLE_FRAME_IDS = new Set([3, 4]);
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_IMAGE_DIMENSION = 12_000;
 const isCircleFrame = (id = activeFrameId) => CIRCLE_FRAME_IDS.has(Number(id));
@@ -28,6 +28,7 @@ let imageObjectUrl = null;
 const FRAME_SOURCES = {
   1: "assets/frames/frame-1.webp",
   2: "assets/frames/frame-2.webp",
+  3: "assets/frames/frame-3.webp",
   4: "assets/frames/frame-4.webp"
 };
 const frameCache = new Map();
