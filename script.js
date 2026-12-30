@@ -389,7 +389,7 @@ download.addEventListener("click", async () => {
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;
-    link.download = `UIU Alumni Grand Reunion 2027 - Frame ${activeFrameId} - ${size}px.png`;
+    link.download = "UIU Alumni Grand Reunion 2027.png";
     link.hidden = true;
     document.body.appendChild(link);
     link.click();
