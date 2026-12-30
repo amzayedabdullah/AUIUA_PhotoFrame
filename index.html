@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f3">
+  <meta name="description" content="Create and download your UIU Alumni Day 2027 profile photo frame.">
+  <title>UIU Alumni Day 2027 | Photo Frame Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="https://alumni.uiu.ac.bd/" aria-label="UIU Alumni home">
+      <img class="brand-logo" src="assets/AUIUA-Logo.png" alt="Association of UIU Alumni">
+    </a>
+    <a class="back-link" href="https://alumni.uiu.ac.bd/">Alumni portal <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div id="uiu-3d-accent" aria-hidden="true"><span class="accent-fallback">✦</span></div>
+      <div class="eyebrow"><span class="status-dot"></span> AUIUA · COMMUNITY TOOL</div>
+      <h1>Make it a moment.<br><span>Make it yours.</span></h1>
+      <p class="subtitle">Add your photo to the official Alumni Day frame and share the celebration.</p>
+    </section>
+
+    <section class="studio" aria-label="Photo frame generator">
+      <div class="preview-panel">
+        <div class="panel-heading"><div><span class="step">01</span><h2>Your preview</h2></div><span class="live-badge"><i></i> LIVE</span></div>
+        <div class="canvas-wrapper">
+          <canvas id="canvas" width="1200" height="1200" aria-label="Square photo frame preview"></canvas>
+          <div class="preview-note"><span class="move-icon">✥</span> Drag photo to reposition</div>
+        </div>
+        <div class="preview-caption"><span>Square format</span><span>1 : 1</span></div>
+      </div>
+
+      <div class="tools-panel">
+        <div class="panel-heading"><div><span class="step">02</span><h2>Personalize</h2></div></div>
+
+        <label class="upload-drop" for="upload">
+          <span class="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="upload-copy"><strong id="uploadLabel">Choose your photo</strong><small>JPG or PNG · up to 20 MB</small></span>
+          <span class="browse-label">Browse</span>
+          <input type="file" id="upload" accept="image/*" hidden>
+        </label>
+
+        <div class="control-block controls">
+          <div class="control-heading"><span class="step">B</span><span class="control-label">Photo scale</span><output id="zoomValue">100%</output></div>
+          <div class="slider-container"><input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="Photo scale"></div>
+        </div>
+
+        <div class="control-block quality-block">
+          <div class="control-heading"><span class="step">C</span><span class="control-label">Download quality</span></div>
+          <div class="quality modern-toggle">
+            <label><input type="radio" name="quality" value="1200" checked><span><b>HD</b><small>1200 px</small></span></label>
+            <label><input type="radio" name="quality" value="2048"><span><b>Ultra HD</b><small>2048 px</small></span></label>
+          </div>
+        </div>
+
+        <button id="download" type="button"><span>Download photo</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 17v3h16v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <p class="status-note" id="status" role="status" aria-live="polite"></p>
+        <p class="privacy-note"><span aria-hidden="true">⌑</span> Your photo stays on your device.</p>
+      </div>
+    </section>
+    <footer class="footer"><span>© 2027 Association of UIU Alumni</span><span>Made for our community <b>✳</b></span></footer>
+  </main>
+  <script src="script.js"></script>
+  <script type="module" src="three-scene.js"></script>
+</body>
+</html>
