@@ -34,7 +34,7 @@
           <canvas id="canvas" width="1200" height="1200" aria-label="Square photo frame preview"></canvas>
           <div class="preview-note"><span class="move-icon">✥</span> Drag photo to reposition</div>
         </div>
-        <div class="preview-caption"><span>Square format</span><span>1 : 1</span></div>
+        <div class="preview-caption"><span id="cropMode">Square crop</span><span>1 : 1</span></div>
       </div>
 
       <div class="tools-panel">
@@ -46,6 +46,16 @@
           <span class="browse-label">Browse</span>
           <input type="file" id="upload" accept="image/*" hidden>
         </label>
+
+        <div class="control-block frame-selector-section">
+          <div class="control-heading"><span class="step">A</span><span class="control-label">Choose a frame</span></div>
+          <div class="frame-selector" id="frameSelector" role="group" aria-label="Choose photo frame">
+            <button type="button" class="frame-choice active" data-frame="1" aria-pressed="true"><span class="frame-swatch" aria-hidden="true"></span><span>Frame 1</span></button>
+            <button type="button" class="frame-choice" data-frame="2" aria-pressed="false"><span class="frame-swatch" aria-hidden="true"></span><span>Frame 2</span></button>
+            <button type="button" class="frame-choice" data-frame="3" aria-pressed="false"><span class="frame-swatch" aria-hidden="true"></span><span>Frame 3 · Circle</span></button>
+            <button type="button" class="frame-choice" data-frame="4" aria-pressed="false"><span class="frame-swatch" aria-hidden="true"></span><span>Frame 4</span></button>
+          </div>
+        </div>
 
         <div class="control-block controls">
           <div class="control-heading"><span class="step">B</span><span class="control-label">Photo scale</span><output id="zoomValue">100%</output></div>

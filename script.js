@@ -18,16 +18,71 @@ let startX, startY;
 let activePointerId = null;
 let imageObjectUrl = null;
 
-// Square transparent artwork used in the preview and exported image.
-const FRAME_SOURCE = "PhotoFrame.png";
-const frame = FRAME_SOURCE ? new Image() : null;
-if (frame) {
-  frame.onload = draw;
-  frame.onerror = () => {
-    status.textContent = "PhotoFrame.png could not be loaded. Keep the frame image beside index.html and reload.";
+// Frame images are loaded on demand so the browser only decodes frames people select.
+const FRAME_SOURCES = {
+  1: "PhotoFrame.png",
+  2: "PhotoFrame_v2.png",
+  3: "PhotoFrame_v3.png",
+  4: "PhotoFrame_v4.png"
+};
+const frameCache = new Map();
+let frame = new Image();
+let activeFrameId = 1;
+let frameRequestId = 0;
+frameCache.set(1, frame);
+frame.onload = draw;
+frame.onerror = () => {
+  status.textContent = "PhotoFrame.png could not be loaded. Keep the frame image beside index.html and reload.";
+};
+frame.src = FRAME_SOURCES[1];
+
+function setFrame(id) {
+  id = Number(id);
+  if (!FRAME_SOURCES[id]) return;
+  const requestId = ++frameRequestId;
+  const nextFrame = frameCache.get(id) || new Image();
+  frameCache.set(id, nextFrame);
+
+  const select = () => {
+    if (requestId !== frameRequestId) return;
+    frame = nextFrame;
+    activeFrameId = id;
+    if (img) {
+      baseScale = calculateCoverScale(img);
+      clampPhotoOffset();
+    }
+    document.getElementById("cropMode").textContent = id === 3 ? "Circle crop" : "Square crop";
+    document.querySelectorAll(".frame-choice").forEach(button => {
+      const isActive = Number(button.dataset.frame) === id;
+      button.classList.toggle("active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+    });
+    status.textContent = "";
+    draw();
   };
-  frame.src = FRAME_SOURCE;
+
+  if (nextFrame.src && nextFrame.complete && nextFrame.naturalWidth) {
+    select();
+    return;
+  }
+  if (nextFrame.src && nextFrame.complete && !nextFrame.naturalWidth) {
+    frameCache.delete(id);
+    status.textContent = `Frame ${id} failed to load. Check that ${FRAME_SOURCES[id]} is in the project folder.`;
+    return;
+  }
+
+  status.textContent = `Loading Frame ${id}…`;
+  nextFrame.onload = select;
+  nextFrame.onerror = () => {
+    if (requestId === frameRequestId) status.textContent = `Frame ${id} failed to load. Check that ${FRAME_SOURCES[id]} is in the project folder.`;
+    frameCache.delete(id);
+  };
+  if (!nextFrame.src) nextFrame.src = FRAME_SOURCES[id];
 }
+
+document.querySelectorAll(".frame-choice").forEach(button => {
+  button.addEventListener("click", () => setFrame(button.dataset.frame));
+});
 
 // Mobile detection
 const isMobile = "ontouchstart" in window || navigator.maxTouchPoints > 0;
@@ -78,14 +133,16 @@ function drawPlaceholder() {
 
 // Cover-scale (Convocation-style)
 function calculateCoverScale(image) {
-  return Math.max(SIZE / image.width, SIZE / image.height);
+  const cropSize = SIZE * (activeFrameId === 3 ? 0.82 : 1);
+  return Math.max(cropSize / image.width, cropSize / image.height);
 }
 
 function clampPhotoOffset() {
   if (!img) return;
   const scale = baseScale * userScale;
-  const maxX = Math.max(0, (img.width * scale - SIZE) / 2);
-  const maxY = Math.max(0, (img.height * scale - SIZE) / 2);
+  const cropSize = SIZE * (activeFrameId === 3 ? 0.82 : 1);
+  const maxX = Math.max(0, (img.width * scale - cropSize) / 2);
+  const maxY = Math.max(0, (img.height * scale - cropSize) / 2);
   offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
   offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
 }
@@ -106,7 +163,11 @@ function draw() {
 
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, SIZE, SIZE);
+  if (activeFrameId === 3) {
+    ctx.arc(CENTER, CENTER, SIZE * 0.41, 0, Math.PI * 2);
+  } else {
+    ctx.rect(0, 0, SIZE, SIZE);
+  }
   ctx.clip();
 
   ctx.drawImage(
@@ -229,7 +290,7 @@ download.addEventListener("click", async () => {
     status.textContent = "Upload a photo before downloading.";
     return;
   }
-  if (!frame || !frame.complete || !frame.naturalWidth) {
+  if (!frame.complete || !frame.naturalWidth) {
     status.textContent = "The photo frame is still loading. Try again in a moment.";
     return;
   }
@@ -250,6 +311,15 @@ download.addEventListener("click", async () => {
     const scale = baseScale * userScale * (size / SIZE);
     const drawW = img.width * scale;
     const drawH = img.height * scale;
+    const cropSize = size * (activeFrameId === 3 ? 0.82 : 1);
+    octx.save();
+    octx.beginPath();
+    if (activeFrameId === 3) {
+      octx.arc(size / 2, size / 2, cropSize / 2, 0, Math.PI * 2);
+    } else {
+      octx.rect(0, 0, size, size);
+    }
+    octx.clip();
     octx.drawImage(
       img,
       size / 2 + offsetX * (size / SIZE) - drawW / 2,
@@ -257,6 +327,7 @@ download.addEventListener("click", async () => {
       drawW,
       drawH
     );
+    octx.restore();
     octx.drawImage(frame, 0, 0, size, size);
 
     const blob = await new Promise((resolve, reject) => {
@@ -265,13 +336,13 @@ download.addEventListener("click", async () => {
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;
-    link.download = `uiu-alumni-day-2027-${size}.png`;
+    link.download = `uiu-alumni-day-2027-frame${activeFrameId}-${size}.png`;
     link.style.display = "none";
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-    status.textContent = `Your ${size}px square PNG is ready.`;
+    status.textContent = `Your Frame ${activeFrameId} ${size}px square PNG is ready.`;
   } catch (err) {
     console.error("Download error:", err);
     status.textContent = err?.message || "Could not create the PNG. Try a smaller photo or HD quality.";
