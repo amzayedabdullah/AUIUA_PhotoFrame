@@ -10,9 +10,13 @@ const CENTER = SIZE / 2;
 // The current circular frame artwork has an inner opening radius of about 42%.
 const CIRCLE_CROP_RADIUS = 0.42;
 const CIRCLE_FRAME_IDS = new Set([3, 4]);
+const PERSONALIZED_FRAME_ID = 3;
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_IMAGE_DIMENSION = 12_000;
 const isCircleFrame = (id = activeFrameId) => CIRCLE_FRAME_IDS.has(Number(id));
+const hasReunionBanner = (id = activeFrameId) => Number(id) === PERSONALIZED_FRAME_ID;
+const bannerNameInput = document.getElementById("frame3Name");
+const bannerControls = document.getElementById("frame3BannerControls");
 
 let img = null;
 let baseScale = 1;
@@ -76,6 +80,7 @@ function setFrame(id) {
     }
     document.getElementById("cropMode").textContent = isCircleFrame(id) ? "Circle crop" : "Square crop";
     document.querySelector(".canvas-wrapper").classList.toggle("round-frame", isCircleFrame(id));
+    bannerControls.hidden = !hasReunionBanner(id);
     document.querySelectorAll(".frame-choice").forEach(button => {
       const isActive = Number(button.dataset.frame) === id;
       button.classList.toggle("active", isActive);
@@ -107,6 +112,7 @@ function setFrame(id) {
 document.querySelectorAll(".frame-choice").forEach(button => {
   button.addEventListener("click", () => setFrame(button.dataset.frame));
 });
+bannerNameInput.addEventListener("input", draw);
 
 // Mobile detection
 const isMobile = "ontouchstart" in window || navigator.maxTouchPoints > 0;
@@ -180,6 +186,58 @@ function drawFrameImage(context, targetFrame, outputSize) {
   context.drawImage(targetFrame, sourceX, sourceY, sourceSize, sourceSize, 0, 0, outputSize, outputSize);
 }
 
+function drawReunionBanner(context, outputSize) {
+  const s = outputSize;
+  const width = s * 0.64;
+  const height = s * 0.205;
+  const left = (s - width) / 2;
+  const top = s * 0.548;
+  const radius = s * 0.018;
+  const maxTextWidth = width - s * 0.045;
+  const name = bannerNameInput.value.trim() || "YOUR NAME";
+
+  context.save();
+  context.shadowColor = "rgba(12, 14, 20, .28)";
+  context.shadowBlur = s * 0.012;
+  context.shadowOffsetY = s * 0.004;
+  context.beginPath();
+  if (typeof context.roundRect === "function") context.roundRect(left, top, width, height, radius);
+  else context.rect(left, top, width, height);
+  context.fillStyle = "#171b24";
+  context.fill();
+  context.shadowColor = "transparent";
+  context.lineWidth = Math.max(2, s * 0.002);
+  context.strokeStyle = "#ef6a24";
+  context.stroke();
+
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillStyle = "#ff9b50";
+  context.font = `800 ${s * 0.012}px Manrope, sans-serif`;
+  context.fillText("I'M JOINING", s / 2, s * 0.574, maxTextWidth);
+
+  let nameSize = s * 0.036;
+  context.font = `800 ${nameSize}px Manrope, sans-serif`;
+  while (context.measureText(name).width > maxTextWidth && nameSize > s * 0.018) {
+    nameSize -= s * 0.001;
+    context.font = `800 ${nameSize}px Manrope, sans-serif`;
+  }
+  context.fillStyle = name === "YOUR NAME" ? "#e7e9ee" : "#ffffff";
+  context.fillText(name, s / 2, s * 0.613, maxTextWidth);
+
+  context.fillStyle = "#ff8b32";
+  context.font = `800 ${s * 0.018}px Manrope, sans-serif`;
+  context.fillText("JOIN ME THERE!", s / 2, s * 0.652, maxTextWidth);
+
+  context.fillStyle = "#ffffff";
+  context.font = `700 ${s * 0.011}px Manrope, sans-serif`;
+  context.fillText("GRAND ALUMNI REUNION 2027 · 30 JANUARY", s / 2, s * 0.689, maxTextWidth);
+  context.fillStyle = "rgba(255,255,255,.78)";
+  context.font = `500 ${s * 0.009}px DM Sans, sans-serif`;
+  context.fillText("CHEF'S TABLE COURTSIDE · MADANI AVENUE", s / 2, s * 0.72, maxTextWidth);
+  context.restore();
+}
+
 function clampPhotoOffset() {
   if (!img) return;
   const scale = baseScale * userScale;
@@ -195,14 +253,13 @@ function draw() {
   if (!img) {
     drawPlaceholder();
     if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
+    if (hasReunionBanner()) drawReunionBanner(ctx, SIZE);
     return;
   }
 
   ctx.clearRect(0, 0, SIZE, SIZE);
   const circleFrame = isCircleFrame();
-  if (circleFrame && frame.complete && frame.naturalWidth) {
-    drawFrameImage(ctx, frame, SIZE);
-  }
+  const bannerFrame = hasReunionBanner();
 
   const scale = baseScale * userScale;
   const drawW = img.width * scale;
@@ -227,7 +284,8 @@ function draw() {
 
   ctx.restore();
 
-  if (!circleFrame && frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
+  if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
+  if (bannerFrame) drawReunionBanner(ctx, SIZE);
 }
 
 // Smart face centering
@@ -366,8 +424,8 @@ download.addEventListener("click", async () => {
     const drawW = img.width * scale;
     const drawH = img.height * scale;
     const circleFrame = isCircleFrame();
+    const bannerFrame = hasReunionBanner();
     const cropSize = size * (circleFrame ? CIRCLE_CROP_RADIUS * 2 : 1);
-    if (circleFrame) drawFrameImage(octx, frame, size);
     octx.save();
     octx.beginPath();
     if (circleFrame) {
@@ -384,7 +442,8 @@ download.addEventListener("click", async () => {
       drawH
     );
     octx.restore();
-    if (!circleFrame) drawFrameImage(octx, frame, size);
+    drawFrameImage(octx, frame, size);
+    if (bannerFrame) drawReunionBanner(octx, size);
 
     const blob = await new Promise((resolve, reject) => {
       out.toBlob(result => result ? resolve(result) : reject(new Error("PNG encoding failed. Try HD quality.")), "image/png");
@@ -410,6 +469,7 @@ download.addEventListener("click", async () => {
 
 // Initial draw
 draw();
+if (document.fonts) document.fonts.ready.then(draw);
 
 window.addEventListener("pagehide", () => {
   if (imageObjectUrl) URL.revokeObjectURL(imageObjectUrl);

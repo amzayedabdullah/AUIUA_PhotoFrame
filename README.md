@@ -10,7 +10,7 @@ Serve this folder with any static web server and open `index.html` in a modern b
 
 ## Frame artwork
 
-The original `PhotoFrame*.png` files are kept in the project root. The app uses 2048px lossless WebP copies in `assets/frames/` for faster loading. Replace the originals and regenerate the runtime copies when you update the artwork. Frames 3 and 4 use a circular photo crop fitted to the inner rim; the photo fills that circle in front of the lower banner artwork.
+The original `PhotoFrame*.png` files are kept in the project root. The app uses 2048px lossless WebP copies in `assets/frames/` for faster loading. Replace the originals and regenerate the runtime copies when you update the artwork. Frames 3 and 4 use circular photo crops fitted to the inner rim. Frame 3 adds a UIU orange and charcoal reunion banner with a local name field; its name and banner appear on Frame 3 only.
 
 ## Controls
 
