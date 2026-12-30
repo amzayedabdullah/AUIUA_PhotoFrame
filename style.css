@@ -69,12 +69,6 @@ canvas:active { cursor: grabbing; }
 .frame-choice:nth-child(2) .frame-swatch::before { border-color: #222; border-radius: 1px; }
 .frame-choice:nth-child(3) .frame-swatch, .frame-choice:nth-child(4) .frame-swatch { border-color: #d89148; border-radius: 50%; background: linear-gradient(135deg,#fffaf3 0 32%,#f7e5d2 32% 68%,#fffaf3 68%); }
 .frame-choice:nth-child(3) .frame-swatch::before, .frame-choice:nth-child(4) .frame-swatch::before { border-color: #d89148; border-radius: 50%; }
-.frame-banner-controls { padding: 13px; border: 1px solid #eee4db; border-radius: 12px; background: linear-gradient(135deg,#fffaf6,#fff); }
-.name-field-label { display: block; margin-bottom: 7px; color: #423a34; font-size: 11px; font-weight: 700; }
-.name-field { width: 100%; min-height: 44px; padding: 0 13px; border: 1px solid #d9d1ca; border-radius: 9px; outline: none; color: var(--ink); background: #fff; font: 500 13px "DM Sans",sans-serif; transition: border-color .18s ease,box-shadow .18s ease; }
-.name-field::placeholder { color: #98918a; }
-.name-field:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(239,106,36,.13); }
-.field-hint { margin: 7px 0 0; color: #8a8179; font-size: 10px; }
 .controls { margin-top: 20px; }
 .controls output { margin-left: auto; color: var(--green); font-size: 10px; font-weight: 700; }
 .slider-container { padding: 5px 0 1px; }
