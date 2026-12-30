@@ -10,7 +10,7 @@ Serve this folder with any static web server and open `index.html` in a modern b
 
 ## Frame artwork
 
-The frame selector uses `PhotoFrame.png`, `PhotoFrame_v2.png`, `PhotoFrame_v3.png`, and `PhotoFrame_v4.png`. Replace those files to update the choices, or change `FRAME_SOURCES` in `script.js` to use different filenames. The selected frame is rendered over the photo in both preview and download. Frames 3 and 4 crop photos to fit their circular openings; frame sources are center-cropped to a square before compositing so the circles stay round.
+The original 8K PNGs (`PhotoFrame*.png`) are kept in the project root. The app uses 2048px lossless WebP copies in `assets/frames/` so each selected frame loads quickly. Replace those runtime files and update `FRAME_SOURCES` in `script.js` when you add a design. Frames 3 and 4 show as circles and crop the photo to their circular opening; Frames 1 and 2 use square crops.
 
 ## Controls
 
@@ -23,6 +23,6 @@ The Three.js scene in `three-scene.js` is a small UIU orange and black graduatio
 
 ## Loading and privacy
 
-- Frame artwork loads only when selected. Switching frames releases the previous decoded image.
+- The 2048px frame copies are about 1–1.2 MB each and load only when selected. Switching frames releases the previous decoded image.
 - Photo files are processed in the browser and are not uploaded to a server. Files are limited to 20 MB, 12,000 px per side, and 40 megapixels.
 - The Content Security Policy limits scripts to this project and the pinned jsDelivr Three.js module, and restricts image, font, and style sources. Keep the Three.js version pinned when updating it.

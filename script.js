@@ -25,10 +25,10 @@ let imageObjectUrl = null;
 
 // Frame images are loaded on demand so the browser only decodes frames people select.
 const FRAME_SOURCES = {
-  1: "PhotoFrame.png",
-  2: "PhotoFrame_v2.png",
-  3: "PhotoFrame_v3.png",
-  4: "PhotoFrame_v4.png"
+  1: "assets/frames/frame-1.webp",
+  2: "assets/frames/frame-2.webp",
+  3: "assets/frames/frame-3.webp",
+  4: "assets/frames/frame-4.webp"
 };
 const frameCache = new Map();
 let frame = new Image();
@@ -38,7 +38,7 @@ frameCache.set(1, frame);
 frame.decoding = "async";
 frame.onload = draw;
 frame.onerror = () => {
-  status.textContent = "PhotoFrame.png could not be loaded. Keep the frame image beside index.html and reload.";
+  status.textContent = "The selected frame could not be loaded. Check the optimized frame files and reload.";
 };
 frame.src = FRAME_SOURCES[1];
 
@@ -74,6 +74,7 @@ function setFrame(id) {
       clampPhotoOffset();
     }
     document.getElementById("cropMode").textContent = isCircleFrame(id) ? "Circle crop" : "Square crop";
+    document.querySelector(".canvas-wrapper").classList.toggle("round-frame", isCircleFrame(id));
     document.querySelectorAll(".frame-choice").forEach(button => {
       const isActive = Number(button.dataset.frame) === id;
       button.classList.toggle("active", isActive);
@@ -113,12 +114,27 @@ if (isMobile) zoomInput.step = 0.02;
 // Draw square photo placeholder
 function drawPlaceholder() {
   ctx.clearRect(0, 0, SIZE, SIZE);
-  ctx.fillStyle = "#f7f5f2";
-  ctx.fillRect(0, 0, SIZE, SIZE);
+  ctx.save();
+  if (isCircleFrame()) {
+    ctx.beginPath();
+    ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#f7f5f2";
+    ctx.fillRect(0, 0, SIZE, SIZE);
+  } else {
+    ctx.fillStyle = "#f7f5f2";
+    ctx.fillRect(0, 0, SIZE, SIZE);
+  }
   ctx.strokeStyle = "#e6ded7";
   ctx.lineWidth = 2;
   ctx.setLineDash([10, 10]);
-  ctx.strokeRect(22, 22, SIZE - 44, SIZE - 44);
+  if (isCircleFrame()) {
+    ctx.beginPath();
+    ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS - 12, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.strokeRect(22, 22, SIZE - 44, SIZE - 44);
+  }
   ctx.setLineDash([]);
 
   const cx = CENTER;
@@ -150,7 +166,7 @@ function drawPlaceholder() {
   ctx.fillStyle = "#7c8980";
   ctx.font = "400 20px system-ui, -apple-system, sans-serif";
   ctx.fillText("Upload an image to get started", CENTER, CENTER + 148);
-
+  ctx.restore();
 }
 
 // Cover-scale (Convocation-style)
