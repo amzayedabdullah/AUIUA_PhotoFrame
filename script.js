@@ -7,7 +7,8 @@ const status = document.getElementById("status");
 
 const SIZE = canvas.width;
 const CENTER = SIZE / 2;
-const CIRCLE_CROP_RADIUS = 0.425;
+// The uploaded circular frames have an inner opening radius of about 42% of the canvas.
+const CIRCLE_CROP_RADIUS = 0.42;
 const CIRCLE_FRAME_IDS = new Set([3, 4]);
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_IMAGE_DIMENSION = 12_000;
