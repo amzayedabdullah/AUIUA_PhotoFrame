@@ -7,12 +7,13 @@ const status = document.getElementById("status");
 
 const SIZE = canvas.width;
 const CENTER = SIZE / 2;
-// The current circular frame artwork has an inner opening radius of about 42%.
-const CIRCLE_CROP_RADIUS = 0.42;
+// Frame 3's photo reaches slightly closer to the inner rim than Frame 4.
+const CIRCLE_CROP_RADII = new Map([[3, 0.44], [4, 0.42]]);
 const CIRCLE_FRAME_IDS = new Set([3, 4]);
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_IMAGE_DIMENSION = 12_000;
 const isCircleFrame = (id = activeFrameId) => CIRCLE_FRAME_IDS.has(Number(id));
+const getCircleCropRadius = (id = activeFrameId) => CIRCLE_CROP_RADII.get(Number(id)) || 0.42;
 
 let img = null;
 let baseScale = 1;
@@ -118,7 +119,7 @@ function drawPlaceholder() {
   ctx.save();
   if (isCircleFrame()) {
     ctx.beginPath();
-    ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS, 0, Math.PI * 2);
+    ctx.arc(CENTER, CENTER, SIZE * getCircleCropRadius(), 0, Math.PI * 2);
     ctx.clip();
   }
   ctx.fillStyle = "#f7f5f2";
@@ -128,7 +129,7 @@ function drawPlaceholder() {
   ctx.setLineDash([10, 10]);
   if (isCircleFrame()) {
     ctx.beginPath();
-    ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS - 12, 0, Math.PI * 2);
+    ctx.arc(CENTER, CENTER, SIZE * getCircleCropRadius() - 12, 0, Math.PI * 2);
     ctx.stroke();
   } else {
     ctx.strokeRect(22, 22, SIZE - 44, SIZE - 44);
@@ -169,7 +170,7 @@ function drawPlaceholder() {
 
 // Cover-scale (Convocation-style)
 function calculateCoverScale(image) {
-  const cropSize = SIZE * (isCircleFrame() ? CIRCLE_CROP_RADIUS * 2 : 1);
+  const cropSize = SIZE * (isCircleFrame() ? getCircleCropRadius() * 2 : 1);
   return Math.max(cropSize / image.width, cropSize / image.height);
 }
 
@@ -183,7 +184,7 @@ function drawFrameImage(context, targetFrame, outputSize) {
 function clampPhotoOffset() {
   if (!img) return;
   const scale = baseScale * userScale;
-  const cropSize = SIZE * (isCircleFrame() ? CIRCLE_CROP_RADIUS * 2 : 1);
+  const cropSize = SIZE * (isCircleFrame() ? getCircleCropRadius() * 2 : 1);
   const maxX = Math.max(0, (img.width * scale - cropSize) / 2);
   const maxY = Math.max(0, (img.height * scale - cropSize) / 2);
   offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
@@ -208,7 +209,7 @@ function draw() {
   ctx.save();
   ctx.beginPath();
   if (circleFrame) {
-    ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS, 0, Math.PI * 2);
+    ctx.arc(CENTER, CENTER, SIZE * getCircleCropRadius(), 0, Math.PI * 2);
   } else {
     ctx.rect(0, 0, SIZE, SIZE);
   }
@@ -363,7 +364,7 @@ download.addEventListener("click", async () => {
     const drawW = img.width * scale;
     const drawH = img.height * scale;
     const circleFrame = isCircleFrame();
-    const cropSize = size * (circleFrame ? CIRCLE_CROP_RADIUS * 2 : 1);
+    const cropSize = size * (circleFrame ? getCircleCropRadius() * 2 : 1);
     octx.save();
     octx.beginPath();
     if (circleFrame) {
