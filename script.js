@@ -7,8 +7,8 @@ const status = document.getElementById("status");
 
 const SIZE = canvas.width;
 const CENTER = SIZE / 2;
-// Frame 3's photo reaches slightly closer to the inner rim than Frame 4.
-const CIRCLE_CROP_RADII = new Map([[3, 0.44], [4, 0.42]]);
+// Both circular frames use a full half-canvas radius for their photo crop.
+const CIRCLE_CROP_RADII = new Map([[3, 0.5], [4, 0.5]]);
 const CIRCLE_FRAME_IDS = new Set([3, 4]);
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_IMAGE_DIMENSION = 12_000;
