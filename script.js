@@ -7,6 +7,11 @@ const status = document.getElementById("status");
 
 const SIZE = canvas.width;
 const CENTER = SIZE / 2;
+const CIRCLE_CROP_RADIUS = 0.425;
+const CIRCLE_FRAME_IDS = new Set([3, 4]);
+const MAX_IMAGE_PIXELS = 40_000_000;
+const MAX_IMAGE_DIMENSION = 12_000;
+const isCircleFrame = (id = activeFrameId) => CIRCLE_FRAME_IDS.has(Number(id));
 
 let img = null;
 let baseScale = 1;
@@ -30,6 +35,7 @@ let frame = new Image();
 let activeFrameId = 1;
 let frameRequestId = 0;
 frameCache.set(1, frame);
+frame.decoding = "async";
 frame.onload = draw;
 frame.onerror = () => {
   status.textContent = "PhotoFrame.png could not be loaded. Keep the frame image beside index.html and reload.";
@@ -41,17 +47,33 @@ function setFrame(id) {
   if (!FRAME_SOURCES[id]) return;
   const requestId = ++frameRequestId;
   const nextFrame = frameCache.get(id) || new Image();
+  nextFrame.decoding = "async";
   frameCache.set(id, nextFrame);
+  for (const [cachedId, cachedFrame] of frameCache) {
+    if (cachedId !== id && cachedId !== activeFrameId && cachedFrame !== frame) {
+      cachedFrame.src = "";
+      frameCache.delete(cachedId);
+    }
+  }
 
   const select = () => {
     if (requestId !== frameRequestId) return;
     frame = nextFrame;
+    if (activeFrameId !== id) {
+      const previousFrame = frameCache.get(activeFrameId);
+      if (previousFrame && previousFrame !== nextFrame) {
+        previousFrame.onload = null;
+        previousFrame.onerror = null;
+        previousFrame.src = "";
+      }
+      frameCache.delete(activeFrameId);
+    }
     activeFrameId = id;
     if (img) {
       baseScale = calculateCoverScale(img);
       clampPhotoOffset();
     }
-    document.getElementById("cropMode").textContent = id === 3 ? "Circle crop" : "Square crop";
+    document.getElementById("cropMode").textContent = isCircleFrame(id) ? "Circle crop" : "Square crop";
     document.querySelectorAll(".frame-choice").forEach(button => {
       const isActive = Number(button.dataset.frame) === id;
       button.classList.toggle("active", isActive);
@@ -133,14 +155,21 @@ function drawPlaceholder() {
 
 // Cover-scale (Convocation-style)
 function calculateCoverScale(image) {
-  const cropSize = SIZE * (activeFrameId === 3 ? 0.82 : 1);
+  const cropSize = SIZE * (isCircleFrame() ? CIRCLE_CROP_RADIUS * 2 : 1);
   return Math.max(cropSize / image.width, cropSize / image.height);
+}
+
+function drawFrameImage(context, targetFrame, outputSize) {
+  const sourceSize = Math.min(targetFrame.naturalWidth, targetFrame.naturalHeight);
+  const sourceX = (targetFrame.naturalWidth - sourceSize) / 2;
+  const sourceY = (targetFrame.naturalHeight - sourceSize) / 2;
+  context.drawImage(targetFrame, sourceX, sourceY, sourceSize, sourceSize, 0, 0, outputSize, outputSize);
 }
 
 function clampPhotoOffset() {
   if (!img) return;
   const scale = baseScale * userScale;
-  const cropSize = SIZE * (activeFrameId === 3 ? 0.82 : 1);
+  const cropSize = SIZE * (isCircleFrame() ? CIRCLE_CROP_RADIUS * 2 : 1);
   const maxX = Math.max(0, (img.width * scale - cropSize) / 2);
   const maxY = Math.max(0, (img.height * scale - cropSize) / 2);
   offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
@@ -151,7 +180,7 @@ function clampPhotoOffset() {
 function draw() {
   if (!img) {
     drawPlaceholder();
-    if (frame && frame.complete && frame.naturalWidth) ctx.drawImage(frame, 0, 0, SIZE, SIZE);
+    if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
     return;
   }
 
@@ -163,8 +192,8 @@ function draw() {
 
   ctx.save();
   ctx.beginPath();
-  if (activeFrameId === 3) {
-    ctx.arc(CENTER, CENTER, SIZE * 0.41, 0, Math.PI * 2);
+  if (isCircleFrame()) {
+    ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS, 0, Math.PI * 2);
   } else {
     ctx.rect(0, 0, SIZE, SIZE);
   }
@@ -180,7 +209,7 @@ function draw() {
 
   ctx.restore();
 
-  if (frame && frame.complete && frame.naturalWidth) ctx.drawImage(frame, 0, 0, SIZE, SIZE);
+  if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
 }
 
 // Smart face centering
@@ -222,6 +251,13 @@ upload.addEventListener("change", e => {
   const nextUrl = URL.createObjectURL(selectedFile);
   document.getElementById("uploadLabel").textContent = selectedFile.name;
   nextImage.onload = async () => {
+    if (nextImage.width > MAX_IMAGE_DIMENSION || nextImage.height > MAX_IMAGE_DIMENSION || nextImage.width * nextImage.height > MAX_IMAGE_PIXELS) {
+      URL.revokeObjectURL(nextUrl);
+      status.textContent = "That image is too large to safely process. Choose an image under 12,000 px and 40 megapixels.";
+      document.getElementById("uploadLabel").textContent = "Choose your photo";
+      upload.value = "";
+      return;
+    }
     if (imageObjectUrl) URL.revokeObjectURL(imageObjectUrl);
     imageObjectUrl = nextUrl;
     img = nextImage;
@@ -311,10 +347,10 @@ download.addEventListener("click", async () => {
     const scale = baseScale * userScale * (size / SIZE);
     const drawW = img.width * scale;
     const drawH = img.height * scale;
-    const cropSize = size * (activeFrameId === 3 ? 0.82 : 1);
+    const cropSize = size * (isCircleFrame() ? CIRCLE_CROP_RADIUS * 2 : 1);
     octx.save();
     octx.beginPath();
-    if (activeFrameId === 3) {
+    if (isCircleFrame()) {
       octx.arc(size / 2, size / 2, cropSize / 2, 0, Math.PI * 2);
     } else {
       octx.rect(0, 0, size, size);
@@ -328,7 +364,7 @@ download.addEventListener("click", async () => {
       drawH
     );
     octx.restore();
-    octx.drawImage(frame, 0, 0, size, size);
+    drawFrameImage(octx, frame, size);
 
     const blob = await new Promise((resolve, reject) => {
       out.toBlob(result => result ? resolve(result) : reject(new Error("PNG encoding failed. Try HD quality.")), "image/png");
@@ -336,8 +372,8 @@ download.addEventListener("click", async () => {
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;
-    link.download = `uiu-alumni-day-2027-frame${activeFrameId}-${size}.png`;
-    link.style.display = "none";
+    link.download = `UIU Alumni Grand Reunion 2027 - Frame ${activeFrameId} - ${size}px.png`;
+    link.hidden = true;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -354,3 +390,7 @@ download.addEventListener("click", async () => {
 
 // Initial draw
 draw();
+
+window.addEventListener("pagehide", () => {
+  if (imageObjectUrl) URL.revokeObjectURL(imageObjectUrl);
+}, { once: true });

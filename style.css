@@ -64,10 +64,8 @@ canvas:active { cursor: grabbing; }
 .frame-swatch::before { position: absolute; inset: 4px; content: ""; border: 2px solid #f17432; border-radius: 4px; }
 .frame-choice:nth-child(2) .frame-swatch { border-color: #b66236; background: linear-gradient(45deg,#fff 0 24%,#fff0e6 24% 76%,#fff 76%); }
 .frame-choice:nth-child(2) .frame-swatch::before { border-color: #222; border-radius: 1px; }
-.frame-choice:nth-child(3) .frame-swatch { border-color: #d89148; background: linear-gradient(135deg,#fffaf3 0 32%,#f7e5d2 32% 68%,#fffaf3 68%); }
-.frame-choice:nth-child(3) .frame-swatch::before { border-color: #d89148; border-radius: 8px; }
-.frame-choice:nth-child(4) .frame-swatch { border-color: #e87737; background: linear-gradient(45deg,#fff 0 25%,#ffeadc 25% 75%,#fff 75%); }
-.frame-choice:nth-child(4) .frame-swatch::before { border-color: #bd4f27; border-radius: 2px; }
+.frame-choice:nth-child(3) .frame-swatch, .frame-choice:nth-child(4) .frame-swatch { border-color: #d89148; border-radius: 50%; background: linear-gradient(135deg,#fffaf3 0 32%,#f7e5d2 32% 68%,#fffaf3 68%); }
+.frame-choice:nth-child(3) .frame-swatch::before, .frame-choice:nth-child(4) .frame-swatch::before { border-color: #d89148; border-radius: 50%; }
 .controls { margin-top: 20px; }
 .controls output { margin-left: auto; color: var(--green); font-size: 10px; font-weight: 700; }
 .slider-container { padding: 5px 0 1px; }
