@@ -202,6 +202,10 @@ function draw() {
   }
 
   ctx.clearRect(0, 0, SIZE, SIZE);
+  const circleFrame = isCircleFrame();
+  if (circleFrame && frame.complete && frame.naturalWidth) {
+    drawFrameImage(ctx, frame, SIZE);
+  }
 
   const scale = baseScale * userScale;
   const drawW = img.width * scale;
@@ -209,7 +213,7 @@ function draw() {
 
   ctx.save();
   ctx.beginPath();
-  if (isCircleFrame()) {
+  if (circleFrame) {
     ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS, 0, Math.PI * 2);
   } else {
     ctx.rect(0, 0, SIZE, SIZE);
@@ -226,7 +230,7 @@ function draw() {
 
   ctx.restore();
 
-  if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
+  if (!circleFrame && frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
 }
 
 // Smart face centering
@@ -364,10 +368,12 @@ download.addEventListener("click", async () => {
     const scale = baseScale * userScale * (size / SIZE);
     const drawW = img.width * scale;
     const drawH = img.height * scale;
-    const cropSize = size * (isCircleFrame() ? CIRCLE_CROP_RADIUS * 2 : 1);
+    const circleFrame = isCircleFrame();
+    const cropSize = size * (circleFrame ? CIRCLE_CROP_RADIUS * 2 : 1);
+    if (circleFrame) drawFrameImage(octx, frame, size);
     octx.save();
     octx.beginPath();
-    if (isCircleFrame()) {
+    if (circleFrame) {
       octx.arc(size / 2, size / 2, cropSize / 2, 0, Math.PI * 2);
     } else {
       octx.rect(0, 0, size, size);
@@ -381,7 +387,7 @@ download.addEventListener("click", async () => {
       drawH
     );
     octx.restore();
-    drawFrameImage(octx, frame, size);
+    if (!circleFrame) drawFrameImage(octx, frame, size);
 
     const blob = await new Promise((resolve, reject) => {
       out.toBlob(result => result ? resolve(result) : reject(new Error("PNG encoding failed. Try HD quality.")), "image/png");
