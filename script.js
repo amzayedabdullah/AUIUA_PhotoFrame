@@ -7,7 +7,7 @@ const status = document.getElementById("status");
 
 const SIZE = canvas.width;
 const CENTER = SIZE / 2;
-// The uploaded circular frames have an inner opening radius of about 42% of the canvas.
+// The current circular frame artwork has an inner opening radius of about 42%.
 const CIRCLE_CROP_RADIUS = 0.42;
 const CIRCLE_FRAME_IDS = new Set([3, 4]);
 const MAX_IMAGE_PIXELS = 40_000_000;
@@ -120,12 +120,9 @@ function drawPlaceholder() {
     ctx.beginPath();
     ctx.arc(CENTER, CENTER, SIZE * CIRCLE_CROP_RADIUS, 0, Math.PI * 2);
     ctx.clip();
-    ctx.fillStyle = "#f7f5f2";
-    ctx.fillRect(0, 0, SIZE, SIZE);
-  } else {
-    ctx.fillStyle = "#f7f5f2";
-    ctx.fillRect(0, 0, SIZE, SIZE);
   }
+  ctx.fillStyle = "#f7f5f2";
+  ctx.fillRect(0, 0, SIZE, SIZE);
   ctx.strokeStyle = "#e6ded7";
   ctx.lineWidth = 2;
   ctx.setLineDash([10, 10]);

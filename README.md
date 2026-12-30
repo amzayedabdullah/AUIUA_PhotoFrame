@@ -10,7 +10,7 @@ Serve this folder with any static web server and open `index.html` in a modern b
 
 ## Frame artwork
 
-The original 8K PNGs (`PhotoFrame*.png`) are kept in the project root. The app uses 2048px lossless WebP copies in `assets/frames/` so each selected frame loads quickly. Replace those runtime files and update `FRAME_SOURCES` in `script.js` when you add a design. Frames 3 and 4 show as circles and crop the photo to their circular opening; Frames 1 and 2 use square crops.
+The original `PhotoFrame*.png` files are kept in the project root. The app uses 2048px lossless WebP copies in `assets/frames/` for faster loading. Replace the originals and regenerate the runtime copies when you update the artwork. Frames 3 and 4 use a circular photo crop fitted to the inner rim; the photo fills that circle in front of the lower banner artwork.
 
 ## Controls
 
@@ -23,6 +23,6 @@ The Three.js scene in `three-scene.js` is a small UIU orange and black graduatio
 
 ## Loading and privacy
 
-- The 2048px frame copies are about 1–1.2 MB each and load only when selected. Switching frames releases the previous decoded image.
+- The optimized 2048px frame copies are about 1–1.2 MB each and load only when selected. Switching frames releases the previous decoded image.
 - Photo files are processed in the browser and are not uploaded to a server. Files are limited to 20 MB, 12,000 px per side, and 40 megapixels.
 - The Content Security Policy limits scripts to this project and the pinned jsDelivr Three.js module, and restricts image, font, and style sources. Keep the Three.js version pinned when updating it.
