@@ -17,7 +17,7 @@ The original `PhotoFrame*.png` files are kept in the project root. The app uses 
 - Upload a JPG, PNG, or other browser supported image.
 - Drag the photo in the preview to reposition it and use the scale slider to zoom.
 - Choose any of the four frame overlays. Frames 3 and 4 use a circular photo crop; Frames 1 and 2 use a square crop.
-- Export a square PNG at 1200 px or 2048 px, named `UIU Alumni Grand Reunion 2027 - Frame N - SIZEpx.png`.
+- Export a square PNG at 2048 px, named `UIU Alumni Grand Reunion 2027.png`.
 
 The Three.js scene in `three-scene.js` is a small UIU orange and black graduation cap accent. It respects reduced motion preferences and does not enter the downloaded image.
 

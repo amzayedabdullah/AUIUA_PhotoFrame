@@ -353,7 +353,7 @@ download.addEventListener("click", async () => {
   status.textContent = "";
   try {
     const qualityInput = document.querySelector('input[name="quality"]:checked');
-    const size = Number(qualityInput?.value || 1200);
+    const size = Number(qualityInput?.value || 2048);
     const out = document.createElement("canvas");
     out.width = size;
     out.height = size;
@@ -384,7 +384,7 @@ download.addEventListener("click", async () => {
     drawFrameImage(octx, frame, size);
 
     const blob = await new Promise((resolve, reject) => {
-      out.toBlob(result => result ? resolve(result) : reject(new Error("PNG encoding failed. Try HD quality.")), "image/png");
+      out.toBlob(result => result ? resolve(result) : reject(new Error("PNG encoding failed. Please try again.")), "image/png");
     });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -398,7 +398,7 @@ download.addEventListener("click", async () => {
     status.textContent = `Your Frame ${activeFrameId} ${size}px square PNG is ready.`;
   } catch (err) {
     console.error("Download error:", err);
-    status.textContent = err?.message || "Could not create the PNG. Try a smaller photo or HD quality.";
+    status.textContent = err?.message || "Could not create the PNG. Try a smaller photo.";
   } finally {
     download.disabled = false;
     download.querySelector("span").textContent = originalLabel;
