@@ -348,12 +348,13 @@ download.addEventListener("click", async () => {
   }
 
   const originalLabel = download.querySelector("span").textContent;
+  const format = document.querySelector('input[name="format"]:checked')?.value === "jpg" ? "jpg" : "png";
+  const mimeType = format === "jpg" ? "image/jpeg" : "image/png";
   download.disabled = true;
-  download.querySelector("span").textContent = "Preparing PNG…";
+  download.querySelector("span").textContent = `Preparing ${format.toUpperCase()}…`;
   status.textContent = "";
   try {
-    const qualityInput = document.querySelector('input[name="quality"]:checked');
-    const size = Number(qualityInput?.value || 4096);
+    const size = 4096;
     const out = document.createElement("canvas");
     out.width = size;
     out.height = size;
@@ -365,6 +366,10 @@ download.addEventListener("click", async () => {
     const drawH = img.height * scale;
     const circleFrame = isCircleFrame();
     const cropSize = size * (circleFrame ? getCircleCropRadius() * 2 : 1);
+    if (format === "jpg") {
+      octx.fillStyle = "#ffffff";
+      octx.fillRect(0, 0, size, size);
+    }
     octx.save();
     octx.beginPath();
     if (circleFrame) {
@@ -384,21 +389,21 @@ download.addEventListener("click", async () => {
     drawFrameImage(octx, frame, size);
 
     const blob = await new Promise((resolve, reject) => {
-      out.toBlob(result => result ? resolve(result) : reject(new Error("PNG encoding failed. Please try again.")), "image/png");
+      out.toBlob(result => result ? resolve(result) : reject(new Error(`${format.toUpperCase()} encoding failed. Please try again.`)), mimeType, format === "jpg" ? 0.96 : undefined);
     });
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = objectUrl;
-    link.download = "UIU Alumni Grand Reunion 2027.png";
+    link.download = `UIU Alumni Grand Reunion 2027.${format}`;
     link.hidden = true;
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-    status.textContent = `Your Frame ${activeFrameId} ${size}px square PNG is ready.`;
+    status.textContent = `Your Frame ${activeFrameId} ${size}px square ${format.toUpperCase()} is ready.`;
   } catch (err) {
     console.error("Download error:", err);
-    status.textContent = err?.message || "Could not create the PNG. Try a smaller photo.";
+    status.textContent = err?.message || `Could not create the ${format.toUpperCase()}. Try a smaller photo.`;
   } finally {
     download.disabled = false;
     download.querySelector("span").textContent = originalLabel;

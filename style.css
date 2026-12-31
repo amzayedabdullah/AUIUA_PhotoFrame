@@ -75,14 +75,14 @@ canvas:active { cursor: grabbing; }
 input[type="range"] { width: 100%; height: 4px; margin: 5px 0; appearance: none; border-radius: 4px; outline: none; background: linear-gradient(90deg,#ef6a24,#f3ddd0); cursor: pointer; }
 input[type="range"]::-webkit-slider-thumb { width: 17px; height: 17px; appearance: none; border: 3px solid white; border-radius: 50%; background: var(--green); box-shadow: 0 1px 5px #d7a78e; }
 input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 3px solid white; border-radius: 50%; background: var(--green); box-shadow: 0 1px 5px #d7a78e; }
-.quality { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.quality label { position: relative; cursor: pointer; }
-.quality label > span { min-height: 49px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #e9e5e0; border-radius: 9px; color: #625a54; background: #fff; transition: .18s ease; }
-.quality label:has(input:checked) > span { border-color: #e7a783; color: var(--green-dark); background: #fff8f4; }
-.quality label b { font-size: 10px; }
-.quality label small { color: #8b988e; font-size: 9px; }
-.quality input { position: absolute; opacity: 0; }
-.quality input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+.format-options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.format-options label { position: relative; cursor: pointer; }
+.format-options label > span { min-height: 49px; padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #e9e5e0; border-radius: 9px; color: #625a54; background: #fff; transition: .18s ease; }
+.format-options label:has(input:checked) > span { border-color: #e7a783; color: var(--green-dark); background: #fff8f4; }
+.format-options label b { font-size: 10px; }
+.format-options label small { color: #8b988e; font-size: 9px; }
+.format-options input { position: absolute; opacity: 0; }
+.format-options input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
 #download { width: 100%; min-height: 48px; margin-top: 20px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 10px; color: white; background: var(--green); box-shadow: 0 6px 14px rgba(239,106,36,.19); font: 700 12px Manrope,sans-serif; cursor: pointer; transition: .2s ease; }
 #download:hover { background: var(--green-dark); transform: translateY(-1px); box-shadow: 0 9px 18px rgba(217,83,24,.24); }
 #download:disabled { cursor: wait; opacity: .75; transform: none; }
