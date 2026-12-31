@@ -353,7 +353,7 @@ download.addEventListener("click", async () => {
   status.textContent = "";
   try {
     const qualityInput = document.querySelector('input[name="quality"]:checked');
-    const size = Number(qualityInput?.value || 2048);
+    const size = Number(qualityInput?.value || 4096);
     const out = document.createElement("canvas");
     out.width = size;
     out.height = size;
