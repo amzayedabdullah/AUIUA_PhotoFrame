@@ -235,7 +235,7 @@ async function smartCenterFace(image) {
   try {
     const detector = new FaceDetector({ fastMode: true });
     const faces = await detector.detect(image);
-    if (!faces.length) return;
+    if (!faces.length || img !== image) return;
 
     const face = faces[0].boundingBox;
     const faceCenterX = face.x + face.width / 2;
@@ -282,8 +282,9 @@ upload.addEventListener("change", e => {
     zoomInput.value = 1;
     offsetX = 0;
     offsetY = 0;
-    await smartCenterFace(img);
     draw();
+    await smartCenterFace(img);
+    if (img === nextImage) draw();
   };
   nextImage.onerror = () => {
     URL.revokeObjectURL(nextUrl);
