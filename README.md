@@ -19,7 +19,7 @@ The original `PhotoFrame*.png` files are kept in the project root. The app uses 
 - Choose any of the five frame overlays. Frames 3 and 4 use a circular photo crop, Frame 5 uses a portrait crop, and Frames 1 and 2 use a square crop.
 - Export a 4096 px square PNG or high-quality JPG; Frame 5 exports at 4096 × 5120 px. Files are named `UIU Alumni Grand Reunion 2027` with the matching extension.
 
-The Three.js scene in `three-scene.js` adds a UIU orange orbital celebration animation around a graduation cap. It loads when the intro nears the viewport, limits rendering to 30 fps, pauses off-screen or in hidden tabs, respects reduced motion preferences, and does not enter the downloaded image.
+The Three.js scene in `three-scene.js` adds a UIU orange orbital celebration animation around a graduation cap. It loads when the intro nears the viewport, renders smoothly while visible, pauses off-screen or in hidden tabs, respects reduced motion preferences, and does not enter the downloaded image.
 
 ## Loading and privacy
 

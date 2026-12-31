@@ -30,8 +30,8 @@ if (host) {
     frameId = 0;
     if (disposed || !inView || document.hidden || reducedMotion.matches) return;
 
-    // Keep the motion gentle while limiting WebGL work to 30 frames per second.
-    if (time - lastFrameTime >= 1000 / 30) {
+    // Keep the motion gentle while drawing smoothly at the display refresh rate.
+    if (time - lastFrameTime >= 1000 / 60) {
       lastFrameTime = time;
       cap.rotation.y = -0.32 + Math.sin(time * 0.00042) * 0.13;
       cap.rotation.x = -0.26 + Math.sin(time * 0.00057) * 0.045;
