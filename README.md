@@ -10,14 +10,14 @@ Serve this folder with any static web server and open `index.html` in a modern b
 
 ## Frame artwork
 
-The original `PhotoFrame*.png` files are kept in the project root. The app uses 2048px lossless WebP copies in `assets/frames/` for faster loading. Replace the originals and regenerate the runtime copies when you update the artwork. Frames 3 and 4 use circular photo crops fitted to the inner rim; Frames 1 and 2 use square crops.
+The original `PhotoFrame*.png` files are kept in the project root. The app uses optimized WebP copies in `assets/frames/` for faster loading. Replace the originals and regenerate the runtime copies when you update the artwork. Frames 3 and 4 use circular photo crops fitted to the inner rim, Frame 5 uses the portrait card opening, and Frames 1 and 2 use square crops.
 
 ## Controls
 
 - Upload a JPG, PNG, or other browser supported image.
 - Drag the photo in the preview to reposition it and use the scale slider to zoom.
-- Choose any of the four frame overlays. Frames 3 and 4 use a circular photo crop; Frames 1 and 2 use a square crop.
-- Export a 4096 px square PNG or high-quality JPG, named `UIU Alumni Grand Reunion 2027` with the matching file extension.
+- Choose any of the five frame overlays. Frames 3 and 4 use a circular photo crop, Frame 5 uses a portrait crop, and Frames 1 and 2 use a square crop.
+- Export a 4096 px square PNG or high-quality JPG; Frame 5 exports at 4096 × 5120 px. Files are named `UIU Alumni Grand Reunion 2027` with the matching extension.
 
 The Three.js scene in `three-scene.js` adds a UIU orange orbital celebration animation around a graduation cap. It loads when the intro nears the viewport, limits rendering to 30 fps, pauses off-screen or in hidden tabs, respects reduced motion preferences, and does not enter the downloaded image.
 

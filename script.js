@@ -5,11 +5,12 @@ const zoomInput = document.getElementById("zoom");
 const download = document.getElementById("download");
 const status = document.getElementById("status");
 
-const SIZE = canvas.width;
-const CENTER = SIZE / 2;
+let SIZE = canvas.width;
+let HEIGHT = canvas.height;
 // Both circular frames use a full half-canvas radius for their photo crop.
 const CIRCLE_CROP_RADII = new Map([[3, 0.45], [4, 0.45]]);
 const CIRCLE_FRAME_IDS = new Set([3, 4]);
+const isPortraitFrame = (id = activeFrameId) => Number(id) === 5;
 const MAX_IMAGE_PIXELS = 40_000_000;
 const MAX_IMAGE_DIMENSION = 12_000;
 const isCircleFrame = (id = activeFrameId) => CIRCLE_FRAME_IDS.has(Number(id));
@@ -30,7 +31,8 @@ const FRAME_SOURCES = {
   1: "assets/frames/frame-1.webp",
   2: "assets/frames/frame-2.webp",
   3: "assets/frames/frame-3.webp",
-  4: "assets/frames/frame-4.webp"
+  4: "assets/frames/frame-4.webp",
+  5: "assets/frames/frame-5.webp"
 };
 const frameCache = new Map();
 let frame = new Image();
@@ -71,12 +73,22 @@ function setFrame(id) {
       frameCache.delete(activeFrameId);
     }
     activeFrameId = id;
+    const canvasHeight = isPortraitFrame(id) ? 1500 : 1200;
+    if (canvas.width !== 1200 || canvas.height !== canvasHeight) {
+      canvas.width = 1200;
+      canvas.height = canvasHeight;
+      SIZE = canvas.width;
+      HEIGHT = canvas.height;
+    }
     if (img) {
       baseScale = calculateCoverScale(img);
       clampPhotoOffset();
     }
-    document.getElementById("cropMode").textContent = isCircleFrame(id) ? "Circle crop" : "Square crop";
+    document.getElementById("cropMode").textContent = isCircleFrame(id) ? "Circle crop" : isPortraitFrame(id) ? "Portrait photo" : "Square crop";
+    document.getElementById("aspectRatio").textContent = isPortraitFrame(id) ? "4 : 5" : "1 : 1";
+    canvas.setAttribute("aria-label", isPortraitFrame(id) ? "Portrait photo frame preview" : "Square photo frame preview");
     document.querySelector(".canvas-wrapper").classList.toggle("round-frame", isCircleFrame(id));
+    document.querySelector(".canvas-wrapper").classList.toggle("portrait-frame", isPortraitFrame(id));
     document.querySelectorAll(".frame-choice").forEach(button => {
       const isActive = Number(button.dataset.frame) === id;
       button.classList.toggle("active", isActive);
@@ -113,31 +125,46 @@ document.querySelectorAll(".frame-choice").forEach(button => {
 const isMobile = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 if (isMobile) zoomInput.step = 0.02;
 
-// Draw square photo placeholder
-function drawPlaceholder() {
-  ctx.clearRect(0, 0, SIZE, SIZE);
-  ctx.save();
-  if (isCircleFrame()) {
-    ctx.beginPath();
-    ctx.arc(CENTER, CENTER, SIZE * getCircleCropRadius(), 0, Math.PI * 2);
-    ctx.clip();
+function getPhotoBox(width = SIZE, height = HEIGHT, id = activeFrameId) {
+  if (isPortraitFrame(id)) {
+    return { x: width * 0.22, y: height * 0.13, width: width * 0.54, height: height * 0.42 };
   }
-  ctx.fillStyle = "#f7f5f2";
-  ctx.fillRect(0, 0, SIZE, SIZE);
+  if (isCircleFrame(id)) {
+    const diameter = width * getCircleCropRadius(id) * 2;
+    return { x: (width - diameter) / 2, y: (height - diameter) / 2, width: diameter, height: diameter };
+  }
+  return { x: 0, y: 0, width, height };
+}
+
+function clipToPhotoBox(context, width, height, id = activeFrameId) {
+  context.beginPath();
+  if (isCircleFrame(id)) {
+    context.arc(width / 2, height / 2, width * getCircleCropRadius(id), 0, Math.PI * 2);
+  } else {
+    const box = getPhotoBox(width, height, id);
+    context.rect(box.x, box.y, box.width, box.height);
+  }
+  context.clip();
+}
+
+// Draw the initial photo placeholder inside the selected frame's photo area.
+function drawPlaceholder() {
+  ctx.clearRect(0, 0, SIZE, HEIGHT);
+  const box = getPhotoBox();
+  ctx.save();
+  clipToPhotoBox(ctx, SIZE, HEIGHT);
+  ctx.fillStyle = isPortraitFrame() ? "#f8f0e7" : "#f7f5f2";
+  ctx.fillRect(box.x, box.y, box.width, box.height);
   ctx.strokeStyle = "#e6ded7";
   ctx.lineWidth = 2;
   ctx.setLineDash([10, 10]);
-  if (isCircleFrame()) {
-    ctx.beginPath();
-    ctx.arc(CENTER, CENTER, SIZE * getCircleCropRadius() - 12, 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    ctx.strokeRect(22, 22, SIZE - 44, SIZE - 44);
-  }
+  if (isCircleFrame()) ctx.stroke();
+  else ctx.strokeRect(box.x + 12, box.y + 12, box.width - 24, box.height - 24);
   ctx.setLineDash([]);
 
-  const cx = CENTER;
-  const cy = CENTER - 18;
+  const cx = box.x + box.width / 2;
+  const centerY = box.y + box.height / 2;
+  const cy = centerY - 18;
   ctx.strokeStyle = "#e87538";
   ctx.fillStyle = "#fff0e7";
   ctx.lineWidth = 5;
@@ -161,32 +188,36 @@ function drawPlaceholder() {
   ctx.fillStyle = "#292522";
   ctx.font = "700 32px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Your photo goes here", CENTER, CENTER + 112);
+  ctx.fillText("Your photo goes here", cx, centerY + 112);
   ctx.fillStyle = "#7c8980";
   ctx.font = "400 20px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Upload an image to get started", CENTER, CENTER + 148);
+  ctx.fillText("Upload an image to get started", cx, centerY + 148);
   ctx.restore();
 }
 
 // Cover-scale (Convocation-style)
 function calculateCoverScale(image) {
-  const cropSize = SIZE * (isCircleFrame() ? getCircleCropRadius() * 2 : 1);
-  return Math.max(cropSize / image.width, cropSize / image.height);
+  const box = getPhotoBox();
+  return Math.max(box.width / image.width, box.height / image.height);
 }
 
-function drawFrameImage(context, targetFrame, outputSize) {
+function drawFrameImage(context, targetFrame, outputWidth, outputHeight = outputWidth) {
+  if (isPortraitFrame()) {
+    context.drawImage(targetFrame, 0, 0, outputWidth, outputHeight);
+    return;
+  }
   const sourceSize = Math.min(targetFrame.naturalWidth, targetFrame.naturalHeight);
   const sourceX = (targetFrame.naturalWidth - sourceSize) / 2;
   const sourceY = (targetFrame.naturalHeight - sourceSize) / 2;
-  context.drawImage(targetFrame, sourceX, sourceY, sourceSize, sourceSize, 0, 0, outputSize, outputSize);
+  context.drawImage(targetFrame, sourceX, sourceY, sourceSize, sourceSize, 0, 0, outputWidth, outputHeight);
 }
 
 function clampPhotoOffset() {
   if (!img) return;
   const scale = baseScale * userScale;
-  const cropSize = SIZE * (isCircleFrame() ? getCircleCropRadius() * 2 : 1);
-  const maxX = Math.max(0, (img.width * scale - cropSize) / 2);
-  const maxY = Math.max(0, (img.height * scale - cropSize) / 2);
+  const box = getPhotoBox();
+  const maxX = Math.max(0, (img.width * scale - box.width) / 2);
+  const maxY = Math.max(0, (img.height * scale - box.height) / 2);
   offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
   offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
 }
@@ -195,37 +226,31 @@ function clampPhotoOffset() {
 function draw() {
   if (!img) {
     drawPlaceholder();
-    if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
+    if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE, HEIGHT);
     return;
   }
 
-  ctx.clearRect(0, 0, SIZE, SIZE);
-  const circleFrame = isCircleFrame();
+  ctx.clearRect(0, 0, SIZE, HEIGHT);
+  const photoBox = getPhotoBox();
 
   const scale = baseScale * userScale;
   const drawW = img.width * scale;
   const drawH = img.height * scale;
 
   ctx.save();
-  ctx.beginPath();
-  if (circleFrame) {
-    ctx.arc(CENTER, CENTER, SIZE * getCircleCropRadius(), 0, Math.PI * 2);
-  } else {
-    ctx.rect(0, 0, SIZE, SIZE);
-  }
-  ctx.clip();
+  clipToPhotoBox(ctx, SIZE, HEIGHT);
 
   ctx.drawImage(
     img,
-    CENTER + offsetX - drawW / 2,
-    CENTER + offsetY - drawH / 2,
+    photoBox.x + photoBox.width / 2 + offsetX - drawW / 2,
+    photoBox.y + photoBox.height / 2 + offsetY - drawH / 2,
     drawW,
     drawH
   );
 
   ctx.restore();
 
-  if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE);
+  if (frame.complete && frame.naturalWidth) drawFrameImage(ctx, frame, SIZE, HEIGHT);
 }
 
 // Smart face centering
@@ -330,7 +355,7 @@ canvas.addEventListener("pointermove", e => {
   if (!dragging || !img || activePointerId !== e.pointerId) return;
   const bounds = canvas.getBoundingClientRect();
   offsetX += (e.clientX - startX) * (SIZE / bounds.width);
-  offsetY += (e.clientY - startY) * (SIZE / bounds.height);
+  offsetY += (e.clientY - startY) * (HEIGHT / bounds.height);
   clampPhotoOffset();
   startX = e.clientX;
   startY = e.clientY;
@@ -356,38 +381,33 @@ download.addEventListener("click", async () => {
   status.textContent = "";
   try {
     const size = 4096;
+    const outputHeight = isPortraitFrame() ? 5120 : size;
     const out = document.createElement("canvas");
     out.width = size;
-    out.height = size;
+    out.height = outputHeight;
     const octx = out.getContext("2d");
     if (!octx) throw new Error("Your browser could not create the export canvas.");
 
-    const scale = baseScale * userScale * (size / SIZE);
+    const outputScale = size / SIZE;
+    const scale = baseScale * userScale * outputScale;
     const drawW = img.width * scale;
     const drawH = img.height * scale;
-    const circleFrame = isCircleFrame();
-    const cropSize = size * (circleFrame ? getCircleCropRadius() * 2 : 1);
+    const outputBox = getPhotoBox(size, outputHeight);
     if (format === "jpg") {
       octx.fillStyle = "#ffffff";
-      octx.fillRect(0, 0, size, size);
+      octx.fillRect(0, 0, size, outputHeight);
     }
     octx.save();
-    octx.beginPath();
-    if (circleFrame) {
-      octx.arc(size / 2, size / 2, cropSize / 2, 0, Math.PI * 2);
-    } else {
-      octx.rect(0, 0, size, size);
-    }
-    octx.clip();
+    clipToPhotoBox(octx, size, outputHeight);
     octx.drawImage(
       img,
-      size / 2 + offsetX * (size / SIZE) - drawW / 2,
-      size / 2 + offsetY * (size / SIZE) - drawH / 2,
+      outputBox.x + outputBox.width / 2 + offsetX * outputScale - drawW / 2,
+      outputBox.y + outputBox.height / 2 + offsetY * outputScale - drawH / 2,
       drawW,
       drawH
     );
     octx.restore();
-    drawFrameImage(octx, frame, size);
+    drawFrameImage(octx, frame, size, outputHeight);
 
     const blob = await new Promise((resolve, reject) => {
       out.toBlob(result => result ? resolve(result) : reject(new Error(`${format.toUpperCase()} encoding failed. Please try again.`)), mimeType, format === "jpg" ? 0.96 : undefined);
@@ -401,7 +421,9 @@ download.addEventListener("click", async () => {
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
-    status.textContent = `Your Frame ${activeFrameId} ${size}px square ${format.toUpperCase()} is ready.`;
+    status.textContent = isPortraitFrame()
+      ? `Your Frame ${activeFrameId} ${size} × ${outputHeight}px ${format.toUpperCase()} is ready.`
+      : `Your Frame ${activeFrameId} ${size}px square ${format.toUpperCase()} is ready.`;
   } catch (err) {
     console.error("Download error:", err);
     status.textContent = err?.message || `Could not create the ${format.toUpperCase()}. Try a smaller photo.`;
